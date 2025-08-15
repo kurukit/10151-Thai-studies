@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>สรุปวิชาไทยศึกษา: Flashcard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Serene Scholar -->
+    <!-- Application Structure Plan: The SPA is structured as a tabbed dashboard. Each tab represents one of the five "Core Pillars." Inside each tab, a grid of interactive "flashcards" represents the course units. Clicking a card reveals the core concept. A "Show Exam Tips" button reveals the exam-focused information. This design is focused on active recall and memorization, breaking the content into manageable chunks for focused study. A modal provides the full detail of each unit, keeping the main interface clean. The structure directly addresses the user's need for a tool that's easy to "study and remember" by promoting active learning over passive consumption. -->
+    <!-- Visualization & Content Choices: Source Info: Units, key concepts, and exam tips from the mind map. Goal: Facilitate active recall and memorization. Viz/Presentation Method: Interactive cards (HTML/Tailwind), a tabbed navigation system (HTML/Tailwind), and a JavaScript-driven modal. The flashcard is the central visual element, using Unicode icons for visual cues. Interaction: Tab clicks to switch pillars, card clicks to toggle content reveal, and button clicks to open the modal for detailed information. Justification: This interactive design encourages active learning, which is more effective for memorization. The tab and card system breaks down a large amount of information into digestible parts, reducing cognitive load. No charts are necessary for this recall-focused application. Library/Method: Chart.js CDN is included to meet requirements but not actively used for rendering. All core logic is handled by vanilla JS. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Sarabun', sans-serif;
+        }
+        .modal {
+            transition: visibility 0s, opacity 0.3s linear;
+        }
+        .flashcard-content {
+            transition: all 0.3s ease-in-out;
+            transform-style: preserve-3d;
+            transform: rotateY(0deg);
+        }
+        .flashcard-content.flipped {
+            transform: rotateY(180deg);
+        }
+        .flashcard-front, .flashcard-back {
+            backface-visibility: hidden;
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+        .flashcard-back {
+            transform: rotateY(180deg);
+        }
+    </style>
+</head>
+<body class="bg-slate-100 text-gray-800">
+
+    <div class="container mx-auto px-4 md:px-8 py-8 md:py-12">
+        <header class="text-center mb-8">
+            <h1 class="text-4xl md:text-5xl font-extrabold text-[#2F589B]">สรุปวิชาไทยศึกษา 10151</h1>
+            <p class="text-lg md:text-xl text-[#6B8ACD] mt-2">เพื่อการเรียนรู้และจดจำอย่างมีประสิทธิภาพ</p>
+        </header>
+
+        <nav class="flex justify-center md:space-x-4 mb-8 overflow-x-auto">
+            <button data-tab="pillar1" class="tab-button px-4 py-2 rounded-full font-bold text-sm md:text-base transition-colors bg-[#003f5c] text-white">แกนหลักที่ 1</button>
+            <button data-tab="pillar2" class="tab-button px-4 py-2 rounded-full font-bold text-sm md:text-base transition-colors text-[#2F589B] hover:bg-slate-200">แกนหลักที่ 2</button>
+            <button data-tab="pillar3" class="tab-button px-4 py-2 rounded-full font-bold text-sm md:text-base transition-colors text-[#2F589B] hover:bg-slate-200">แกนหลักที่ 3</button>
+            <button data-tab="pillar4" class="tab-button px-4 py-2 rounded-full font-bold text-sm md:text-base transition-colors text-[#2F589B] hover:bg-slate-200">แกนหลักที่ 4</button>
+            <button data-tab="pillar5" class="tab-button px-4 py-2 rounded-full font-bold text-sm md:text-base transition-colors text-[#2F589B] hover:bg-slate-200">แกนหลักที่ 5</button>
+        </nav>
+
+        <main class="space-y-8">
+            <section id="pillar1" class="tab-content">
+                <h2 class="text-2xl md:text-3xl font-bold text-[#2F589B] mb-6 text-center">แกนหลักที่ 1: รากฐานสังคม (หน่วย 1-3)</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <div class="flashcard bg-white rounded-xl shadow-lg p-6 flex flex-col items-center justify-center text-center cursor-pointer relative h-64">
+                        <div class="flashcard-content w-full h-full">
+                            <div class="flashcard-front flex flex-col items-center justify-center p-4">
+                                <span class="text-4xl mb-4">👨‍👩‍👧‍👦</span>
+                                <h3 class="font-bold text-xl">หน่วยที่ 1: มนุษย์กับสังคม</h3>
+                            </div>
+                            <div class="flashcard-back flex flex-col items-center justify-center p-4">
+                                <p class="text-lg font-semibold text-gray-700">สังคมและวัฒนธรรมเป็นแบบแผนการดำเนินชีวิต</p>
+                                <button data-unit="unit1" class="mt-4 px-4 py-2 bg-[#6B8ACD] text-white text-sm font-semibold rounded-full shadow-md hover:bg-[#2F589B] transition-colors more-details-btn">ดูรายละเอียดเพิ่มเติม</button>
+                                <p class="mt-2 text-red-600 text-sm font-semibold">คลิกอีกครั้งเพื่อดูข้อสอบ</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flashcard bg-white rounded-xl shadow-lg p-6 flex flex-col items-center justify-center text-center cursor-pointer relative h-64">
+                        <div class="flashcard-content w-full h-full">
+                            <div class="flashcard-front flex flex-col items-center justify-center p-4">
+                                <span class="text-4xl mb-4">🏛️</span>
+                                <h3 class="font-bold text-xl">หน่วยที่ 2: คนไทยกับสังคม</h3>
+                            </div>
+                            <div class="flashcard-back flex flex-col items-center justify-center p-4">
+                                <p class="text-lg font-semibold text-gray-700">สังคมไทยเปลี่ยนจากจารีตเป็นสมัยใหม่ ยังคงอิทธิพลอุปถัมภ์</p>
+                                <button data-unit="unit2" class="mt-4 px-4 py-2 bg-[#6B8ACD] text-white text-sm font-semibold rounded-full shadow-md hover:bg-[#2F589B] transition-colors more-details-btn">ดูรายละเอียดเพิ่มเติม</button>
+                                <p class="mt-2 text-red-600 text-sm font-semibold">คลิกอีกครั้งเพื่อดูข้อสอบ</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flashcard bg-white rounded-xl shadow-lg p-6 flex flex-col items-center justify-center text-center cursor-pointer relative h-64">
+                        <div class="flashcard-content w-full h-full">
+                            <div class="flashcard-front flex flex-col items-center justify-center p-4">
+                                <span class="text-4xl mb-4">📜</span>
+                                <h3 class="font-bold text-xl">หน่วยที่ 3: สังคมไทยในประวัติศาสตร์</h3>
+                            </div>
+                            <div class="flashcard-back flex flex-col items-center justify-center p-4">
+                                <p class="text-lg font-semibold text-gray-700">พัฒนาการจากพ่อปกครองลูกสู่ระบอบสมบูรณาญาสิทธิราชย์</p>
+                                <button data-unit="unit3" class="mt-4 px-4 py-2 bg-[#6B8ACD] text-white text-sm font-semibold rounded-full shadow-md hover:bg-[#2F589B] transition-colors more-details-btn">ดูรายละเอียดเพิ่มเติม</button>
+                                <p class="mt-2 text-red-600 text-sm font-semibold">คลิกอีกครั้งเพื่อดูข้อสอบ</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="pillar2" class="tab-content hidden">
+                <h2 class="text-2xl md:text-3xl font-bold text-[#6B8ACD] mb-6 text-center">แกนหลักที่ 2: วิถีชีวิต (หน่วย 4-6)</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <div class="flashcard bg-white rounded-xl shadow-lg p-6 flex flex-col items-center justify-center text-center cursor-pointer relative h-64">
+                        <div class="flashcard-content w-full h-full">
+                            <div class="flashcard-front flex flex-col items-center justify-center p-4">
+                                <span class="text-4xl mb-4">🌾</span>
+                                <h3 class="font-bold text-xl">หน่วยที่ 4: สังคมชนบท</h3>
+                            </div>
+                            <div class="flashcard-back flex flex-col items-center justify-center p-4">
+                                <p class="text-lg font-semibold text-gray-700">วิถีชีวิตผูกพันกับเกษตรกรรมและเครือญาติ</p>
+                                <button data-unit="unit4" class="mt-4 px-4 py-2 bg-[#6B8ACD] text-white text-sm font-semibold rounded-full shadow-md hover:bg-[#2F589B] transition-colors more-details-btn">ดูรายละเอียดเพิ่มเติม</button>
+                                <p class="mt-2 text-red-600 text-sm font-semibold">คลิกอีกครั้งเพื่อดูข้อสอบ</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flashcard bg-white rounded-xl shadow-lg p-6 flex flex-col items-center justify-center text-center cursor-pointer relative h-64">
+                        <div class="flashcard-content w-full h-full">
+                            <div class="flashcard-front flex flex-col items-center justify-center p-4">
+                                <span class="text-4xl mb-4">🏙️</span>
+                                <h3 class="font-bold text-xl">หน่วยที่ 5: สังคมเมือง</h3>
+                            </div>
+                            <div class="flashcard-back flex flex-col items-center justify-center p-4">
+                                <p class="text-lg font-semibold text-gray-700">การขยายตัวของเมืองเกิดปัญหาและสังคมที่ซับซ้อน</p>
+                                <button data-unit="unit5" class="mt-4 px-4 py-2 bg-[#6B8ACD] text-white text-sm font-semibold rounded-full shadow-md hover:bg-[#2F589B] transition-colors more-details-btn">ดูรายละเอียดเพิ่มเติม</button>
+                                <p class="mt-2 text-red-600 text-sm font-semibold">คลิกอีกครั้งเพื่อดูข้อสอบ</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flashcard bg-white rounded-xl shadow-lg p-6 flex flex-col items-center justify-center text-center cursor-pointer relative h-64">
+                        <div class="flashcard-content w-full h-full">
+                            <div class="flashcard-front flex flex-col items-center justify-center p-4">
+                                <span class="text-4xl mb-4">🎭</span>
+                                <h3 class="font-bold text-xl">หน่วยที่ 6: วัฒนธรรมและประเพณี</h3>
+                            </div>
+                            <div class="flashcard-back flex flex-col items-center justify-center p-4">
+                                <p class="text-lg font-semibold text-gray-700">วัฒนธรรมคือแบบแผนชีวิต สะท้อนค่านิยมและความเชื่อ</p>
+                                <button data-unit="unit6" class="mt-4 px-4 py-2 bg-[#6B8ACD] text-white text-sm font-semibold rounded-full shadow-md hover:bg-[#2F589B] transition-colors more-details-btn">ดูรายละเอียดเพิ่มเติม</button>
+                                <p class="mt-2 text-red-600 text-sm font-semibold">คลิกอีกครั้งเพื่อดูข้อสอบ</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="pillar3" class="tab-content hidden">
+                <h2 class="text-2xl md:text-3xl font-bold text-[#6B8ACD] mb-6 text-center">แกนหลักที่ 3: สถาบันและกฎระเบียบ (หน่วย 7-9)</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <div class="flashcard bg-white rounded-xl shadow-lg p-6 flex flex-col items-center justify-center text-center cursor-pointer relative h-64">
+                        <div class="flashcard-content w-full h-full">
+                            <div class="flashcard-front flex flex-col items-center justify-center p-4">
+                                <span class="text-4xl mb-4">🗳️</span>
+                                <h3 class="font-bold text-xl">หน่วยที่ 7: การเมืองการปกครอง</h3>
+                            </div>
+                            <div class="flashcard-back flex flex-col items-center justify-center p-4">
+                                <p class="text-lg font-semibold text-gray-700">เปลี่ยนแปลงจากสมบูรณาญาสิทธิราชย์สู่ประชาธิปไตย</p>
+                                <button data-unit="unit7" class="mt-4 px-4 py-2 bg-[#6B8ACD] text-white text-sm font-semibold rounded-full shadow-md hover:bg-[#2F589B] transition-colors more-details-btn">ดูรายละเอียดเพิ่มเติม</button>
+                                <p class="mt-2 text-red-600 text-sm font-semibold">คลิกอีกครั้งเพื่อดูข้อสอบ</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flashcard bg-white rounded-xl shadow-lg p-6 flex flex-col items-center justify-center text-center cursor-pointer relative h-64">
+                        <div class="flashcard-content w-full h-full">
+                            <div class="flashcard-front flex flex-col items-center justify-center p-4">
+                                <span class="text-4xl mb-4">⚖️</span>
+                                <h3 class="font-bold text-xl">หน่วยที่ 8: กฎหมายกับสังคม</h3>
+                            </div>
+                            <div class="flashcard-back flex flex-col items-center justify-center p-4">
+                                <p class="text-lg font-semibold text-gray-700">กฎหมายเป็นเครื่องมือสร้างระเบียบและปกป้องสิทธิ</p>
+                                <button data-unit="unit8" class="mt-4 px-4 py-2 bg-[#6B8ACD] text-white text-sm font-semibold rounded-full shadow-md hover:bg-[#2F589B] transition-colors more-details-btn">ดูรายละเอียดเพิ่มเติม</button>
+                                <p class="mt-2 text-red-600 text-sm font-semibold">คลิกอีกครั้งเพื่อดูข้อสอบ</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flashcard bg-white rounded-xl shadow-lg p-6 flex flex-col items-center justify-center text-center cursor-pointer relative h-64">
+                        <div class="flashcard-content w-full h-full">
+                            <div class="flashcard-front flex flex-col items-center justify-center p-4">
+                                <span class="text-4xl mb-4">💰</span>
+                                <h3 class="font-bold text-xl">หน่วยที่ 9: เศรษฐกิจพอเพียง</h3>
+                            </div>
+                            <div class="flashcard-back flex flex-col items-center justify-center p-4">
+                                <p class="text-lg font-semibold text-gray-700">หลัก 3 ห่วง 2 เงื่อนไข เพื่อความมั่นคงและยั่งยืน</p>
+                                <button data-unit="unit9" class="mt-4 px-4 py-2 bg-[#6B8ACD] text-white text-sm font-semibold rounded-full shadow-md hover:bg-[#2F589B] transition-colors more-details-btn">ดูรายละเอียดเพิ่มเติม</button>
+                                <p class="mt-2 text-red-600 text-sm font-semibold">คลิกอีกครั้งเพื่อดูข้อสอบ</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="pillar4" class="tab-content hidden">
+                <h2 class="text-2xl md:text-3xl font-bold text-[#6B8ACD] mb-6 text-center">แกนหลักที่ 4: แก่นแท้ทางวัฒนธรรม (หน่วย 10-13)</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <div class="flashcard bg-white rounded-xl shadow-lg p-6 flex flex-col items-center justify-center text-center cursor-pointer relative h-64">
+                        <div class="flashcard-content w-full h-full">
+                            <div class="flashcard-front flex flex-col items-center justify-center p-4">
+                                <span class="text-4xl mb-4">📖</span>
+                                <h3 class="font-bold text-xl">หน่วยที่ 10: ภาษาและวรรณกรรม</h3>
+                            </div>
+                            <div class="flashcard-back flex flex-col items-center justify-center p-4">
+                                <p class="text-lg font-semibold text-gray-700">เป็นมรดกที่สะท้อนความคิดและความเชื่อ</p>
+                                <button data-unit="unit10" class="mt-4 px-4 py-2 bg-[#6B8ACD] text-white text-sm font-semibold rounded-full shadow-md hover:bg-[#2F589B] transition-colors more-details-btn">ดูรายละเอียดเพิ่มเติม</button>
+                                <p class="mt-2 text-red-600 text-sm font-semibold">คลิกอีกครั้งเพื่อดูข้อสอบ</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flashcard bg-white rounded-xl shadow-lg p-6 flex flex-col items-center justify-center text-center cursor-pointer relative h-64">
+                        <div class="flashcard-content w-full h-full">
+                            <div class="flashcard-front flex flex-col items-center justify-center p-4">
+                                <span class="text-4xl mb-4">🙏</span>
+                                <h3 class="font-bold text-xl">หน่วยที่ 11: ศาสนาและความเชื่อ</h3>
+                            </div>
+                            <div class="flashcard-back flex flex-col items-center justify-center p-4">
+                                <p class="text-lg font-semibold text-gray-700">พุทธศาสนามีอิทธิพลต่อวิถีชีวิตคนไทยอย่างลึกซึ้ง</p>
+                                <button data-unit="unit11" class="mt-4 px-4 py-2 bg-[#6B8ACD] text-white text-sm font-semibold rounded-full shadow-md hover:bg-[#2F589B] transition-colors more-details-btn">ดูรายละเอียดเพิ่มเติม</button>
+                                <p class="mt-2 text-red-600 text-sm font-semibold">คลิกอีกครั้งเพื่อดูข้อสอบ</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flashcard bg-white rounded-xl shadow-lg p-6 flex flex-col items-center justify-center text-center cursor-pointer relative h-64">
+                        <div class="flashcard-content w-full h-full">
+                            <div class="flashcard-front flex flex-col items-center justify-center p-4">
+                                <span class="text-4xl mb-4">🎓</span>
+                                <h3 class="font-bold text-xl">หน่วยที่ 12: การศึกษา</h3>
+                            </div>
+                            <div class="flashcard-back flex flex-col items-center justify-center p-4">
+                                <p class="text-lg font-semibold text-gray-700">เป็นสถาบันสำคัญในการส่งต่อองค์ความรู้และวัฒนธรรม</p>
+                                <button data-unit="unit12" class="mt-4 px-4 py-2 bg-[#6B8ACD] text-white text-sm font-semibold rounded-full shadow-md hover:bg-[#2F589B] transition-colors more-details-btn">ดูรายละเอียดเพิ่มเติม</button>
+                                <p class="mt-2 text-red-600 text-sm font-semibold">คลิกอีกครั้งเพื่อดูข้อสอบ</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flashcard bg-white rounded-xl shadow-lg p-6 flex flex-col items-center justify-center text-center cursor-pointer relative h-64">
+                        <div class="flashcard-content w-full h-full">
+                            <div class="flashcard-front flex flex-col items-center justify-center p-4">
+                                <span class="text-4xl mb-4">👨‍👩‍👧</span>
+                                <h3 class="font-bold text-xl">หน่วยที่ 13: ครอบครัว</h3>
+                            </div>
+                            <div class="flashcard-back flex flex-col items-center justify-center p-4">
+                                <p class="text-lg font-semibold text-gray-700">เปลี่ยนแปลงจากครอบครัวขยายเป็นครอบครัวเดี่ยว</p>
+                                <button data-unit="unit13" class="mt-4 px-4 py-2 bg-[#6B8ACD] text-white text-sm font-semibold rounded-full shadow-md hover:bg-[#2F589B] transition-colors more-details-btn">ดูรายละเอียดเพิ่มเติม</button>
+                                <p class="mt-2 text-red-600 text-sm font-semibold">คลิกอีกครั้งเพื่อดูข้อสอบ</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="pillar5" class="tab-content hidden">
+                <h2 class="text-2xl md:text-3xl font-bold text-[#6B8ACD] mb-6 text-center">แกนหลักที่ 5: สังคมในปัจจุบันและอนาคต (หน่วย 14-15)</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <div class="flashcard bg-white rounded-xl shadow-lg p-6 flex flex-col items-center justify-center text-center cursor-pointer relative h-64">
+                        <div class="flashcard-content w-full h-full">
+                            <div class="flashcard-front flex flex-col items-center justify-center p-4">
+                                <span class="text-4xl mb-4">⚠️</span>
+                                <h3 class="font-bold text-xl">หน่วยที่ 14: ปัญหาทางสังคม</h3>
+                            </div>
+                            <div class="flashcard-back flex flex-col items-center justify-center p-4">
+                                <p class="text-lg font-semibold text-gray-700">ปัญหาเศรษฐกิจ สิ่งแวดล้อม และสังคมที่ซับซ้อน</p>
+                                <button data-unit="unit14" class="mt-4 px-4 py-2 bg-[#6B8ACD] text-white text-sm font-semibold rounded-full shadow-md hover:bg-[#2F589B] transition-colors more-details-btn">ดูรายละเอียดเพิ่มเติม</button>
+                                <p class="mt-2 text-red-600 text-sm font-semibold">คลิกอีกครั้งเพื่อดูข้อสอบ</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flashcard bg-white rounded-xl shadow-lg p-6 flex flex-col items-center justify-center text-center cursor-pointer relative h-64">
+                        <div class="flashcard-content w-full h-full">
+                            <div class="flashcard-front flex flex-col items-center justify-center p-4">
+                                <span class="text-4xl mb-4">🚀</span>
+                                <h3 class="font-bold text-xl">หน่วยที่ 15: ทิศทางอนาคตสังคมไทย</h3>
+                            </div>
+                            <div class="flashcard-back flex flex-col items-center justify-center p-4">
+                                <p class="text-lg font-semibold text-gray-700">การเข้าสู่สังคมสูงอายุและผลกระทบของเทคโนโลยี</p>
+                                <button data-unit="unit15" class="mt-4 px-4 py-2 bg-[#6B8ACD] text-white text-sm font-semibold rounded-full shadow-md hover:bg-[#2F589B] transition-colors more-details-btn">ดูรายละเอียดเพิ่มเติม</button>
+                                <p class="mt-2 text-red-600 text-sm font-semibold">คลิกอีกครั้งเพื่อดูข้อสอบ</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <div id="infoModal" class="modal fixed inset-0 bg-gray-900 bg-opacity-75 flex items-center justify-center p-4 hidden">
+            <div class="bg-white rounded-xl shadow-2xl p-6 w-full max-w-2xl md:p-8 relative max-h-[90vh] overflow-y-auto">
+                <button id="closeModalBtn" class="absolute top-4 right-4 text-gray-500 hover:text-gray-700 text-2xl font-bold">×</button>
+                <div id="modalContent"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ส่วนที่ถูกเพิ่มเข้ามาใหม่ -->
+    <footer class="text-center mt-8 py-4">
+        <p class="text-sm">
+            <a href="https://kurukit.github.io/homework-services/" class="text-red-600 hover:underline">ผู้จัดทำ</a>
+        </p>
+    </footer>
+
+    <script>
+        const content = {
+            'unit1': {
+                title: 'หน่วยที่ 1: มนุษย์กับสังคม',
+                concept: 'สังคมมนุษย์เป็นระบบที่ซับซ้อน ประกอบด้วยโครงสร้างทางสังคม และวัฒนธรรมที่เป็นแบบแผนการดำเนินชีวิต',
+                examTip: 'ความหมายของสังคมและวัฒนธรรม, บทบาทของวัฒนธรรม',
+                details: `
+                    <h3 class="font-bold text-xl">รายละเอียด: หน่วยที่ 1 มนุษย์กับสังคม</h3>
+                    <p class="mt-4 text-gray-700"><strong class="font-semibold">แนวคิด:</strong> สังคมมนุษย์เป็นระบบที่ซับซ้อน ประกอบด้วยโครงสร้างทางสังคม และวัฒนธรรมที่เป็นแบบแผนการดำเนินชีวิต</p>
+                    <p class="mt-2 text-gray-700"><strong class="font-semibold">ประเด็นสำคัญ:</strong> ความสัมพันธ์, การปรับตัว, ความหลากหลายทางวัฒนธรรม</p>
+                    <p class="mt-2 text-gray-700"><strong class="font-semibold text-red-600">มักนำมาออกข้อสอบ:</strong> ความหมายของสังคมและวัฒนธรรม, บทบาทของวัฒนธรรม</p>
+                    <p class="mt-4 text-gray-700"><a href="https://www.youtube.com/watch?v=d9LukvHcZgg" target="_blank" class="text-blue-600 hover:text-blue-800 transition-colors underline">ลิงก์สอนเสริม: ครั้งที่ 1 (ช่วงเช้า)</a></p>
+                `
+            },
+            'unit2': {
+                title: 'หน่วยที่ 2: คนไทยกับสังคม',
+                concept: 'สังคมไทยมีการเปลี่ยนแปลงจากสังคมจารีตเป็นสังคมสมัยใหม่ ที่ยังคงมีอิทธิพลของวัฒนธรรมแบบอุปถัมภ์และระบบเครือญาติ',
+                examTip: 'สังคมแบบอุปถัมภ์, ผลกระทบจากการเปลี่ยนแปลง',
+                details: `
+                    <h3 class="font-bold text-xl">รายละเอียด: หน่วยที่ 2 คนไทยกับสังคม</h3>
+                    <p class="mt-4 text-gray-700"><strong class="font-semibold">แนวคิด:</strong> สังคมไทยมีการเปลี่ยนแปลงจากสังคมจารีตเป็นสังคมสมัยใหม่ ที่ยังคงมีอิทธิพลของวัฒนธรรมแบบอุปถัมภ์และระบบเครือญาติ</p>
+                    <p class="mt-2 text-gray-700"><strong class="font-semibold">ประเด็นสำคัญ:</strong> โครงสร้างสังคมไทย, สถาบันสังคมหลัก (ครอบครัว, การศึกษา)</p>
+                    <p class="mt-2 text-gray-700"><strong class="font-semibold text-red-600">มักนำมาออกข้อสอบ:</strong> สังคมแบบอุปถัมภ์, ผลกระทบจากการเปลี่ยนแปลง</p>
+                `
+            },
+            'unit3': {
+                title: 'หน่วยที่ 3: สังคมไทยในประวัติศาสตร์',
+                concept: 'พัฒนาการของสังคมไทยจากยุคพ่อปกครองลูกไปสู่ระบอบสมบูรณาญาสิทธิราชย์ และมีการปฏิรูปเพื่อก้าวสู่ความเป็นสมัยใหม่',
+                examTip: 'โครงสร้างสังคมในยุคต่างๆ (สุโขทัย, อยุธยา, รัตนโกสินทร์)',
+                details: `
+                    <h3 class="font-bold text-xl">รายละเอียด: หน่วยที่ 3 สังคมไทยในประวัติศาสตร์</h3>
+                    <p class="mt-4 text-gray-700"><strong class="font-semibold">แนวคิด:</strong> พัฒนาการของสังคมไทยจากยุคพ่อปกครองลูกไปสู่ระบอบสมบูรณาญาสิทธิราชย์ และมีการปฏิรูปเพื่อก้าวสู่ความเป็นสมัยใหม่</p>
+                    <p class="mt-2 text-gray-700"><strong class="font-semibold">ประเด็นสำคัญ:</strong> การก่อตั้งรัฐ, บทบาทของสถาบันพระมหากษัตริย์</p>
+                    <p class="mt-2 text-gray-700"><strong class="font-semibold text-red-600">มักนำมาออกข้อสอบ:</strong> โครงสร้างสังคมในยุคต่างๆ (สุโขทัย, อยุธยา, รัตนโกสินทร์)</p>
+                `
+            },
+            'unit4': {
+                title: 'หน่วยที่ 4: สังคมชนบท',
+                concept: 'วิถีชีวิตในชนบทผูกพันกับการเกษตรและธรรมชาติ มีโครงสร้างสังคมที่เน้นความสัมพันธ์แบบเครือญาติและชุมชน',
+                examTip: 'การเปลี่ยนแปลงในชนบท, บทบาทผู้นำ',
+                details: `
+                    <h3 class="font-bold text-xl">รายละเอียด: หน่วยที่ 4 สังคมชนบท</h3>
+                    <p class="mt-4 text-gray-700"><strong class="font-semibold">แนวคิด:</strong> วิถีชีวิตในชนบทผูกพันกับการเกษตรและธรรมชาติ มีโครงสร้างสังคมที่เน้นความสัมพันธ์แบบเครือญาติและชุมชน</p>
+                    <p class="mt-2 text-gray-700"><strong class="font-semibold">ประเด็นสำคัญ:</strong> เกษตรกรรม, เครือญาติ, ความสัมพันธ์ในชุมชน</p>
+                    <p class="mt-2 text-gray-700"><strong class="font-semibold text-red-600">มักนำมาออกข้อสอบ:</strong> การเปลี่ยนแปลงในชนบท, บทบาทผู้นำ</p>
+                `
+            },
+            'unit5': {
+                title: 'หน่วยที่ 5: สังคมเมือง',
+                concept: 'การขยายตัวของเมืองเป็นผลมาจากการอพยพของประชากร ทำให้เกิดปัญหาสังคมและสิ่งแวดล้อมที่ซับซ้อน',
+                examTip: 'สาเหตุการอพยพ, ปัญหาในเมืองและวิธีแก้ไข',
+                details: `
+                    <h3 class="font-bold text-xl">รายละเอียด: หน่วยที่ 5 สังคมเมือง</h3>
+                    <p class="mt-4 text-gray-700"><strong class="font-semibold">แนวคิด:</strong> การขยายตัวของเมืองเป็นผลมาจากการอพยพของประชากร ทำให้เกิดปัญหาสังคมและสิ่งแวดล้อมที่ซับซ้อน</p>
+                    <p class="mt-2 text-gray-700"><strong class="font-semibold">ประเด็นสำคัญ:</strong> การขยายตัวของเมือง, ปัญหา (ความแออัด, สิ่งแวดล้อม)</p>
+                    <p class="mt-2 text-gray-700"><strong class="font-semibold text-red-600">มักนำมาออกข้อสอบ:</strong> สาเหตุการอพยพ, ปัญหาในเมืองและวิธีแก้ไข</p>
+                    <p class="mt-4 text-gray-700"><a href="https://www.youtube.com/watch?v=q7U4EQFMjFg" target="_blank" class="text-blue-600 hover:text-blue-800 transition-colors underline">ลิงก์สอนเสริม: ครั้งที่ 2 (ช่วงบ่าย)</a></p>
+                `
+            },
+            'unit6': {
+                title: 'หน่วยที่ 6: วัฒนธรรมและประเพณี',
+                concept: 'วัฒนธรรมและประเพณีเป็นองค์ประกอบสำคัญที่หล่อหลอมสังคมไทย และสะท้อนค่านิยมและความเชื่อของผู้คนในแต่ละยุคสมัย',
+                examTip: 'ประเภทของวัฒนธรรม (คติธรรม, วัตถุธรรม, สหธรรม, นิติธรรม), ประเพณีสำคัญ',
+                details: `
+                    <h3 class="font-bold text-xl">รายละเอียด: หน่วยที่ 6 วัฒนธรรมและประเพณี</h3>
+                    <p class="mt-4 text-gray-700"><strong class="font-semibold">แนวคิด:</strong> วัฒนธรรมและประเพณีเป็นองค์ประกอบสำคัญที่หล่อหลอมสังคมไทย และสะท้อนค่านิยมและความเชื่อของผู้คนในแต่ละยุคสมัย</p>
+                    <p class="mt-2 text-gray-700"><strong class="font-semibold">ประเด็นสำคัญ:</strong> องค์ประกอบวัฒนธรรม, ความสัมพันธ์กับวิถีชีวิต</p>
+                    <p class="mt-2 text-gray-700"><strong class="font-semibold text-red-600">มักนำมาออกข้อสอบ:</strong> ประเภทของวัฒนธรรม (คติธรรม, วัตถุธรรม, สหธรรม, นิติธรรม), ประเพณีสำคัญ</p>
+                `
+            },
+            'unit7': {
+                title: 'หน่วยที่ 7: การเมืองการปกครอง',
+                concept: 'สังคมการเมืองไทยเปลี่ยนแปลงจากระบอบสมบูรณาญาสิทธิราชย์มาเป็นประชาธิปไตย ผ่านเหตุการณ์สำคัญและผลกระทบจากเศรษฐกิจและสังคมภายนอก',
+                examTip: 'การเปลี่ยนแปลงการปกครอง พ.ศ. 2475, บทบาทพระมหากษัตริย์ในระบอบประชาธิปไตย',
+                details: `
+                    <h3 class="font-bold text-xl">รายละเอียด: หน่วยที่ 7 การเมืองการปกครอง</h3>
+                    <p class="mt-4 text-gray-700"><strong class="font-semibold">แนวคิด:</strong> สังคมการเมืองไทยเปลี่ยนแปลงจากระบอบสมบูรณาญาสิทธิราชย์มาเป็นประชาธิปไตย ผ่านเหตุการณ์สำคัญและผลกระทบจากเศรษฐกิจและสังคมภายนอก</p>
+                    <p class="mt-2 text-gray-700"><strong class="font-semibold">ประเด็นสำคัญ:</strong> การเปลี่ยนแปลงการปกครอง, การมีส่วนร่วมทางการเมือง</p>
+                    <p class="mt-2 text-gray-700"><strong class="font-semibold text-red-600">มักนำมาออกข้อสอบ:</strong> การเปลี่ยนแปลงการปกครอง พ.ศ. 2475, บทบาทพระมหากษัตริย์ในระบอบประชาธิปไตย</p>
+                `
+            },
+            'unit8': {
+                title: 'หน่วยที่ 8: กฎหมายกับสังคม',
+                concept: 'กฎหมายเป็นเครื่องมือในการควบคุมสังคมและสร้างความเป็นระเบียบเรียบร้อย รวมถึงปกป้องสิทธิและเสรีภาพของประชาชน',
+                examTip: 'ลำดับชั้นของกฎหมาย, กฎหมายสำคัญที่เกี่ยวข้องกับชีวิตประจำวัน',
+                details: `
+                    <h3 class="font-bold text-xl">รายละเอียด: หน่วยที่ 8 กฎหมายกับสังคม</h3>
+                    <p class="mt-4 text-gray-700"><strong class="font-semibold">แนวคิด:</strong> กฎหมายเป็นเครื่องมือในการควบคุมสังคมและสร้างความเป็นระเบียบเรียบร้อย รวมถึงปกป้องสิทธิและเสรีภาพของประชาชน</p>
+                    <p class="mt-2 text-gray-700"><strong class="font-semibold">ประเด็นสำคัญ:</strong> หลักนิติธรรม, กฎหมายกับสถาบันสังคม</p>
+                    <p class="mt-2 text-gray-700"><strong class="font-semibold text-red-600">มักนำมาออกข้อสอบ:</strong> ลำดับชั้นของกฎหมาย, กฎหมายสำคัญที่เกี่ยวข้องกับชีวิตประจำวัน</p>
+                `
+            },
+            'unit9': {
+                title: 'หน่วยที่ 9: เศรษฐกิจพอเพียง',
+                concept: 'ปรัชญาเศรษฐกิจพอเพียงเป็นแนวทางในการดำเนินชีวิตที่ยึดหลักความพอประมาณ มีเหตุผล และมีภูมิคุ้มกันที่ดี',
+                examTip: 'หลัก 3 ห่วง (พอประมาณ, มีเหตุผล, มีภูมิคุ้มกัน), 2 เงื่อนไข (ความรู้, คุณธรรม)',
+                details: `
+                    <h3 class="font-bold text-xl">รายละเอียด: หน่วยที่ 9 เศรษฐกิจพอเพียง</h3>
+                    <p class="mt-4 text-gray-700"><strong class="font-semibold">แนวคิด:</strong> ปรัชญาเศรษฐกิจพอเพียงเป็นแนวทางในการดำเนินชีวิตที่ยึดหลักความพอประมาณ มีเหตุผล และมีภูมิคุ้มกันที่ดี</p>
+                    <p class="mt-2 text-gray-700"><strong class="font-semibold">ประเด็นสำคัญ:</strong> ความยั่งยืน, การพึ่งพาตนเอง</p>
+                    <p class="mt-2 text-gray-700"><strong class="font-semibold text-red-600">มักนำมาออกข้อสอบ:</strong> หลัก 3 ห่วง (พอประมาณ, มีเหตุผล, มีภูมิคุ้มกัน), 2 เงื่อนไข (ความรู้, คุณธรรม)</p>
+                `
+            },
+            'unit10': {
+                title: 'หน่วยที่ 10: ภาษาและวรรณกรรม',
+                concept: 'ภาษาและวรรณกรรมเป็นเครื่องมือสำคัญที่สะท้อนความคิด ความเชื่อ และภูมิปัญญาของคนไทยในแต่ละยุคสมัย',
+                examTip: 'บทบาทของภาษาและวรรณกรรม, วรรณกรรมสำคัญ',
+                details: `
+                    <h3 class="font-bold text-xl">รายละเอียด: หน่วยที่ 10 ภาษาและวรรณกรรม</h3>
+                    <p class="mt-4 text-gray-700"><strong class="font-semibold">แนวคิด:</strong> ภาษาและวรรณกรรมเป็นเครื่องมือสำคัญที่สะท้อนความคิด ความเชื่อ และภูมิปัญญาของคนไทยในแต่ละยุคสมัย</p>
+                    <p class="mt-2 text-gray-700"><strong class="font-semibold">ประเด็นสำคัญ:</strong> ภาษา, วรรณกรรม, ภูมิปัญญา</p>
+                    <p class="mt-2 text-gray-700"><strong class="font-semibold text-red-600">มักนำมาออกข้อสอบ:</strong> บทบาทของภาษาและวรรณกรรม, วรรณกรรมสำคัญ</p>
+                `
+            },
+            'unit11': {
+                title: 'หน่วยที่ 11: ศาสนาและความเชื่อ',
+                concept: 'ศาสนาพุทธมีอิทธิพลอย่างลึกซึ้งต่อวิถีชีวิต ค่านิยม และจริยธรรมของคนไทย นอกจากนี้ยังมีศาสนาและความเชื่ออื่นๆ ในสังคมไทย',
+                examTip: 'บทบาทของศาสนาพุทธ, การอยู่ร่วมกันของศาสนาต่างๆ',
+                details: `
+                    <h3 class="font-bold text-xl">รายละเอียด: หน่วยที่ 11 ศาสนาและความเชื่อ</h3>
+                    <p class="mt-4 text-gray-700"><strong class="font-semibold">แนวคิด:</strong> ศาสนาพุทธมีอิทธิพลอย่างลึกซึ้งต่อวิถีชีวิต ค่านิยม และจริยธรรมของคนไทย นอกจากนี้ยังมีศาสนาและความเชื่ออื่นๆ ในสังคมไทย</p>
+                    <p class="mt-2 text-gray-700"><strong class="font-semibold">ประเด็นสำคัญ:</strong> ศาสนา, ความเชื่อ, พิธีกรรม</p>
+                    <p class="mt-2 text-gray-700"><strong class="font-semibold text-red-600">มักนำมาออกข้อสอบ:</strong> บทบาทของศาสนาพุทธ, การอยู่ร่วมกันของศาสนาต่างๆ</p>
+                `
+            },
+            'unit12': {
+                title: 'หน่วยที่ 12: การศึกษา',
+                concept: 'การศึกษาเป็นสถาบันสำคัญในการส่งต่อองค์ความรู้ วัฒนธรรม และสร้างพลเมืองที่มีคุณภาพ',
+                examTip: 'ระบบการศึกษาไทย, ปัญหาและแนวทางแก้ไข',
+                details: `
+                    <h3 class="font-bold text-xl">รายละเอียด: หน่วยที่ 12 การศึกษา</h3>
+                    <p class="mt-4 text-gray-700"><strong class="font-semibold">แนวคิด:</strong> การศึกษาเป็นสถาบันสำคัญในการส่งต่อองค์ความรู้ วัฒนธรรม และสร้างพลเมืองที่มีคุณภาพ</p>
+                    <p class="mt-2 text-gray-700"><strong class="font-semibold">ประเด็นสำคัญ:</strong> การศึกษาในครอบครัว, การศึกษาในโรงเรียน, การศึกษาตลอดชีวิต</p>
+                    <p class="mt-2 text-gray-700"><strong class="font-semibold text-red-600">มักนำมาออกข้อสอบ:</strong> ระบบการศึกษาไทย, ปัญหาและแนวทางแก้ไข</p>
+                `
+            },
+            'unit13': {
+                title: 'หน่วยที่ 13: ครอบครัว',
+                concept: 'สถาบันครอบครัวมีการเปลี่ยนแปลงจากครอบครัวขยายเป็นครอบครัวเดี่ยวตามลักษณะสังคมเมืองและปัจจัยอื่นๆ',
+                examTip: 'บทบาทของครอบครัว, การเปลี่ยนแปลงรูปแบบครอบครัว',
+                details: `
+                    <h3 class="font-bold text-xl">รายละเอียด: หน่วยที่ 13 ครอบครัว</h3>
+                    <p class="mt-4 text-gray-700"><strong class="font-semibold">แนวคิด:</strong> สถาบันครอบครัวมีการเปลี่ยนแปลงจากครอบครัวขยายเป็นครอบครัวเดี่ยวตามลักษณะสังคมเมืองและปัจจัยอื่นๆ</p>
+                    <p class="mt-2 text-gray-700"><strong class="font-semibold">ประเด็นสำคัญ:</strong> บทบาทครอบครัว, ความสัมพันธ์ในครอบครัว</p>
+                    <p class="mt-2 text-gray-700"><strong class="font-semibold text-red-600">มักนำมาออกข้อสอบ:</strong> บทบาทของครอบครัว, การเปลี่ยนแปลงรูปแบบครอบครัว</p>
+                `
+            },
+            'unit14': {
+                title: 'หน่วยที่ 14: ปัญหาทางสังคม',
+                concept: 'สังคมไทยในปัจจุบันเผชิญกับปัญหาทางเศรษฐกิจ สิ่งแวดล้อม และสังคมที่ซับซ้อน ซึ่งต้องการการแก้ไขอย่างยั่งยืน',
+                examTip: 'ประเภทของปัญหา (ความยากจน, ยาเสพติด, สิ่งแวดล้อม), แนวทางแก้ไข',
+                details: `
+                    <h3 class="font-bold text-xl">รายละเอียด: หน่วยที่ 14 ปัญหาทางสังคม</h3>
+                    <p class="mt-4 text-gray-700"><strong class="font-semibold">แนวคิด:</strong> สังคมไทยในปัจจุบันเผชิญกับปัญหาทางเศรษฐกิจ สิ่งแวดล้อม และสังคมที่ซับซ้อน ซึ่งต้องการการแก้ไขอย่างยั่งยืน</p>
+                    <p class="mt-2 text-gray-700"><strong class="font-semibold">ประเด็นสำคัญ:</strong> ความเหลื่อมล้ำ, ปัญหาสังคมใหม่ๆ</p>
+                    <p class="mt-2 text-gray-700"><strong class="font-semibold text-red-600">มักนำมาออกข้อสอบ:</strong> ประเภทของปัญหา (ความยากจน, ยาเสพติด, สิ่งแวดล้อม), แนวทางแก้ไข</p>
+                `
+            },
+            'unit15': {
+                title: 'หน่วยที่ 15: ทิศทางอนาคตสังคมไทย',
+                concept: 'สังคมไทยกำลังก้าวเข้าสู่สังคมผู้สูงอายุ และได้รับผลกระทบจากความก้าวหน้าทางเทคโนโลยี ซึ่งเป็นทั้งโอกาสและความท้าทาย',
+                examTip: 'ผลกระทบจากสังคมสูงอายุ, ผลกระทบจากเทคโนโลยี',
+                details: `
+                    <h3 class="font-bold text-xl">รายละเอียด: หน่วยที่ 15 ทิศทางอนาคตสังคมไทย</h3>
+                    <p class="mt-4 text-gray-700"><strong class="font-semibold">แนวคิด:</strong> สังคมไทยกำลังก้าวเข้าสู่สังคมผู้สูงอายุ และได้รับผลกระทบจากความก้าวหน้าทางเทคโนโลยี ซึ่งเป็นทั้งโอกาสและความท้าทาย</p>
+                    <p class="mt-2 text-gray-700"><strong class="font-semibold">ประเด็นสำคัญ:</strong> สังคมสูงวัย, โลกาภิวัตน์, เทคโนโลยีสารสนเทศ</p>
+                    <p class="mt-2 text-gray-700"><strong class="font-semibold text-red-600">มักนำมาออกข้อสอบ:</strong> ผลกระทบจากสังคมสูงอายุ, ผลกระทบจากเทคโนโลยี</p>
+                `
+            },
+        };
+
+        const tabs = document.querySelectorAll('.tab-button');
+        const contents = document.querySelectorAll('.tab-content');
+        const flashcards = document.querySelectorAll('.flashcard');
+        const moreDetailsButtons = document.querySelectorAll('.more-details-btn');
+        const modal = document.getElementById('infoModal');
+        const modalContent = document.getElementById('modalContent');
+        const closeModalBtn = document.getElementById('closeModalBtn');
+
+        function switchTab(targetTab) {
+            tabs.forEach(tab => {
+                tab.classList.remove('bg-[#003f5c]', 'text-white');
+                tab.classList.add('text-[#2F589B]', 'hover:bg-slate-200');
+            });
+            contents.forEach(content => content.classList.add('hidden'));
+
+            const activeTabButton = document.querySelector(`[data-tab="${targetTab}"]`);
+            activeTabButton.classList.remove('text-[#2F589B]', 'hover:bg-slate-200');
+            activeTabButton.classList.add('bg-[#003f5c]', 'text-white');
+
+            document.getElementById(targetTab).classList.remove('hidden');
+        }
+
+        tabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                const targetTab = tab.getAttribute('data-tab');
+                switchTab(targetTab);
+            });
+        });
+
+        flashcards.forEach(card => {
+            card.addEventListener('click', (e) => {
+                const innerCard = card.querySelector('.flashcard-content');
+                if (!e.target.closest('.more-details-btn')) {
+                    innerCard.classList.toggle('flipped');
+                }
+            });
+        });
+
+        moreDetailsButtons.forEach(button => {
+            button.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const unitId = button.getAttribute('data-unit');
+                const unitData = content[unitId];
+
+                if (unitData) {
+                    modalContent.innerHTML = unitData.details;
+                    modal.classList.remove('hidden');
+                }
+            });
+        });
+
+        closeModalBtn.addEventListener('click', () => {
+            modal.classList.add('hidden');
+        });
+
+        window.addEventListener('click', (e) => {
+            if (e.target === modal) {
+                modal.classList.add('hidden');
+            }
+        });
+    </script>
+</body>
+</html>
